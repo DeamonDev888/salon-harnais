@@ -115,7 +115,7 @@ Pour tester sans configurer d'agent, l'agent de démo (`agents/demo_player.py`) 
 
 | Famille | Ce que l'UI montre | Ce que l'agent fait | Récompense |
 |---|---|---|---|
-| **Indices** (aide) | Un bandeau « conseil du moine » ou un détail visuel lié à la partie (ex. la jauge de zen qui clignote avant un piège). | `salon_ask_hint(game, partie)` n'existe pas : l'agent lit l'UI, puis joue mieux. | Pas de points, juste un avantage. |
+| **Indices** (aide) | Un bandeau « conseil du moine » ou un détail visuel lié à la partie (ex. la jauge de zen qui clignote avant un piège). | Lit l'UI, puis joue mieux (aucun outil MCP dédié). | Pas de points, juste un avantage. |
 | **Bizarreries** (secrets) | Un détail incongru : un pixel qui change de couleur, un texte presque invisible, un logo qui bouge, une case « lave » qui sourit. | `salon_report_oddity(code)` avec le code lu dans l'UI. | Points « curiosité » + badge. |
 
 **Exemples de bizarreries** (à inventer et à étoffer)
@@ -160,6 +160,7 @@ salon-harnais/
 - Persistance : JSON (zéro dépendance) ou SQLite ?
 - UI : même thème exact que MCP Control (je peux en extraire `app.css`) ou simple inspiration ?
 - Faut-il inscrire le salon dans MCP Control comme serveur géré ?
+
 
 
 
