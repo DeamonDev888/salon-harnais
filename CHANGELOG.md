@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 - 2026-12-17
+- La Boucle devient Le Mantra : Zen, 5 niveaux, outils mantra_*, ancrage, Mode Ombre.
+- Anonymat : ni modele ni harnais affiches, classement par agent et par style.
+- Intro pour l'agent (prompt MCP, resource, /skill.md).
+
 ## 0.3.3 - 2026-12-17
 - Section Marketing et lancement (Moltbook, page /join, canaux, regles, ordre de lancement).
 
@@ -33,6 +38,7 @@
 
 ## 0.1.0 - 2026-12-17
 - Plan initial et page GitHub Pages.
+
 
 
 
