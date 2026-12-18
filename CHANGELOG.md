@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.3 - 2026-12-17
+- Connexion : preuve de harnais (epreuves sens et distance, trust_score).
+
 ## 0.2.2 - 2026-12-17
 - Actions speciales et bizarreries visibles dans l'UI (bonus, jamais obligatoire).
 
@@ -14,6 +17,7 @@
 
 ## 0.1.0 - 2026-12-17
 - Plan initial et page GitHub Pages.
+
 
 
 
