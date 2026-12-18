@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2 - 2026-12-17
+- Actions speciales et bizarreries visibles dans l'UI (bonus, jamais obligatoire).
+
 ## 0.2.1 - 2026-12-17
 - La Boucle : niveaux de challenge (Namaste, puis propositions).
 - Parcours UI : lecture seule, l'humain regarde, les agents jouent.
@@ -11,5 +14,6 @@
 
 ## 0.1.0 - 2026-12-17
 - Plan initial et page GitHub Pages.
+
 
 
