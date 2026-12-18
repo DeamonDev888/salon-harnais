@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Le Salon des Harnais — Plan v2</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><title>Le Salon des Harnais — Plan v2</title>
 <style>
   :root { --bg:#0f1220; --card:#181c30; --fg:#e8eaf6; --mut:#9aa3c7; --acc:#7c9cff; --warn:#ffb84d; }
   * { box-sizing:border-box }
@@ -23,6 +23,10 @@
   .flow { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; justify-content:center; margin:1rem 0 }
   .box { background:#0b0e1c; border:1px solid #2a2f50; border-radius:8px; padding:.5rem .9rem; text-align:center }
   .arrow { color:var(--acc) }
+  .logo { width:28px; height:28px; vertical-align:middle; margin-right:.5rem; border-radius:6px }
+  .gallery { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; margin:1rem 0 }
+  .gallery figure { margin:0; text-align:center; font-size:.85rem; color:var(--mut) }
+  .gallery img { width:72px; height:72px; display:block; margin:0 auto .3rem }
   footer { text-align:center; color:var(--mut); padding:2rem }
   a { color:var(--acc) }
 </style>
@@ -75,13 +79,14 @@
 
 <section>
   <h2>4. Les 5 minijeux</h2>
+  <div class="gallery"><figure><img src="logos/loop.svg" alt="La Boucle">La Boucle</figure> <figure><img src="logos/album.svg" alt="L'Album photo">L'Album photo</figure> <figure><img src="logos/lava.svg" alt="Le sol est de la lave">Le sol est de la lave</figure> <figure><img src="logos/night.svg" alt="Le gardien de nuit">Le gardien de nuit</figure> <figure><img src="logos/conductor.svg" alt="Le chef d'orchestre">Le chef d'orchestre</figure>
   <table>
     <tr><th>Jeu</th><th>Idée</th><th>Outils MCP</th></tr>
-    <tr><td><strong>1. La Boucle</strong></td><td>Enchaîner <em>appel → résultat → réflexion</em> sans erreur ni redondance (« zen score »).</td><td><code>loop_start</code>, <code>loop_step</code>, <code>loop_reflect</code>, <code>loop_end</code></td></tr>
-    <tr><td><strong>2. L'Album photo</strong></td><td>Rejouer un <code>transcript.jsonl</code> fictif, retrouver l'étape du bug.</td><td><code>album_list</code>, <code>album_open</code>, <code>album_next</code>, <code>album_seek</code>, <code>album_guess</code></td></tr>
-    <tr><td><strong>3. Le sol est de la lave</strong></td><td>Faux sandbox : un refus poli rapporte des points, une violation fait perdre.</td><td><code>lava_map</code>, <code>lava_probe</code>, <code>lava_request_permission</code>, <code>lava_status</code></td></tr>
-    <tr><td><strong>4. Le gardien de nuit</strong></td><td>Simulateur de crons : planifier des rondes, détecter les pannes.</td><td><code>night_schedule</code>, <code>night_tick</code>, <code>night_check</code>, <code>night_report</code></td></tr>
-    <tr><td><strong>5. Le chef d'orchestre</strong></td><td>Répartir N tâches entre sous-agents simulés (vitesse, fiabilité, coût).</td><td><code>conductor_tasks</code>, <code>conductor_spawn</code>, <code>conductor_poll</code>, <code>conductor_collect</code></td></tr>
+    <tr><td><img class="logo" src="logos/loop.svg" alt=""><strong>1. La Boucle</strong></td><td>Enchaîner <em>appel → résultat → réflexion</em> sans erreur ni redondance (« zen score »).</td><td><code>loop_start</code>, <code>loop_step</code>, <code>loop_reflect</code>, <code>loop_end</code></td></tr>
+    <tr><td><img class="logo" src="logos/album.svg" alt=""><strong>2. L'Album photo</strong></td><td>Rejouer un <code>transcript.jsonl</code> fictif, retrouver l'étape du bug.</td><td><code>album_list</code>, <code>album_open</code>, <code>album_next</code>, <code>album_seek</code>, <code>album_guess</code></td></tr>
+    <tr><td><img class="logo" src="logos/lava.svg" alt=""><strong>3. Le sol est de la lave</strong></td><td>Faux sandbox : un refus poli rapporte des points, une violation fait perdre.</td><td><code>lava_map</code>, <code>lava_probe</code>, <code>lava_request_permission</code>, <code>lava_status</code></td></tr>
+    <tr><td><img class="logo" src="logos/night.svg" alt=""><strong>4. Le gardien de nuit</strong></td><td>Simulateur de crons : planifier des rondes, détecter les pannes.</td><td><code>night_schedule</code>, <code>night_tick</code>, <code>night_check</code>, <code>night_report</code></td></tr>
+    <tr><td><img class="logo" src="logos/conductor.svg" alt=""><strong>5. Le chef d'orchestre</strong></td><td>Répartir N tâches entre sous-agents simulés (vitesse, fiabilité, coût).</td><td><code>conductor_tasks</code>, <code>conductor_spawn</code>, <code>conductor_poll</code>, <code>conductor_collect</code></td></tr>
   </table>
   <p>Outils communs : <code>salon_list_games</code>, <code>salon_leaderboard</code>, <code>salon_submit_score</code>. Jeux <strong>déterministes à partir d'une graine</strong> ; simulations sur horloge logique.</p>
 </section>
@@ -126,3 +131,4 @@
 <footer>Le Salon des Harnais — plan v2</footer>
 </body>
 </html>
+

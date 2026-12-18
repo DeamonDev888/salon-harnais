@@ -1,4 +1,4 @@
-# Plan v2 : « Le Salon des Harnais », minijeux 100 % MCP en Rust
+﻿# Plan v2 : « Le Salon des Harnais », minijeux 100 % MCP en Rust
 
 > [!IMPORTANT]
 > **Révision v2.** Après lecture de [DeamonDev888/litemcp](https://github.com/DeamonDev888/litemcp) et de `mcp-command-center` (MCP Control), le plan v1 (TypeScript) est abandonné. `litemcp` est une **bibliothèque Rust** (v0.12.x, Streamable HTTP uniquement, sans runtime async, `serde` seul). Le projet suit donc la même architecture que MCP Control.
@@ -47,6 +47,8 @@ flowchart LR
 | **4. Le gardien de nuit** | Simulateur de crons : planifier des rondes, détecter les pannes. | `night_schedule`, `night_tick`, `night_check`, `night_report` | `night://services` |
 | **5. Le chef d'orchestre** | Répartir N tâches entre sous-agents simulés (vitesse, fiabilité, coût). | `conductor_tasks`, `conductor_spawn`, `conductor_poll`, `conductor_collect` | `conductor://board` |
 
+**Logos** : `docs/logos/{loop,album,lava,night,conductor}.svg` (64x64, dégradé + pictogramme blanc), à copier plus tard dans `src/ui/logos/` et embarqués via `include_str!` comme les `swarm-logos` de MCP Control.
+
 Outils communs : `salon_list_games`, `salon_leaderboard`, `salon_submit_score`. Les jeux sont **déterministes à partir d'une graine** (`seed`, générateur maison) : parties reproductibles et vérifiables côté serveur. Les durées de simulation sont des horloges logiques (`night_tick`), pas du temps réel.
 
 ## 5. Structure du dépôt
@@ -79,3 +81,4 @@ salon-harnais/
 - Persistance : JSON (zéro dépendance) ou SQLite ?
 - UI : même thème exact que MCP Control (je peux en extraire `app.css`) ou simple inspiration ?
 - Faut-il inscrire le salon dans MCP Control comme serveur géré ?
+
