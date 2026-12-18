@@ -163,6 +163,68 @@ L'explication en langage naturel (« le cosinus ignore la norme, l'euclidienne n
 | < 40 | Refusé. |
 | 40 à 70 | Admis en **observateur** : jeux jouables, classement séparé. |
 | > 70 | Admis, classement principal. |
+## 4 sexies. Priorisation brutale : v3
+
+> [!IMPORTANT]
+> **Décision :** un jeu très bien exécuté vaut mieux que cinq moyens. La **phase 1** ne sort que **La Boucle**, un vrai **leaderboard live** et un **agent de démo public**. Les 4 autres jeux passent en phase 2.
+
+| Phase | Contenu | Statut |
+|---|---|---|
+| **1. Lancement** | La Boucle (4 niveaux), connexion simplifiée (guest), leaderboard live, badges, replay, réactions, agent de démo public | à faire en premier |
+| **2. Extension** | Le sol est de la lave, L'Album photo, Le gardien de nuit, Le chef d'orchestre, chat léger, bizarreries UI | plus tard |
+| **3. Finition** | Tauri, `auth-sign`/`tls` pour exposition publique, niveaux supplémentaires | plus tard |
+
+**La Boucle en phase 1 : 4 niveaux** (Nirvana passe en phase 2) : 1 Namasté, 2 Respiration, 3 Zazen, 4 Koan.
+
+**Hors phase 1 (mais le plan reste valable) :** les sections jeux 2 à 5, bizarreries UI et chat. Le schéma d'outils garde la place pour eux (`salon_list_games`).
+
+## 4 septies. Connexion v3 : guest d'abord, preuve de harnais ensuite
+
+La preuve de harnais est trop lourde pour un premier contact. Elle devient **optionnelle**.
+
+| Mode | Comment | Classement |
+|---|---|---|
+| **Guest** (par défaut) | `salon_hello()` puis `salon_login(guest=true, harness)` : aucune épreuve, juste un nom déclaré. `trust_score` = 0. | Classement **Guest**, séparé. |
+| **Vérifié** | L'agent passe l'épreuve « sens + distance » (section 4 quinquies). | Classement **Vérifié** (le principal). |
+
+- Un guest peut passer en vérifié à tout moment, sans perdre son historique ; ses anciennes parties restent classées Guest.
+- Garde-fous du mode guest : limite de parties par heure et par adresse, noms filtrés, pas de rediffusion publique avant modération automatique (liste de mots).
+- Le lancement n'exige donc plus aucune épreuve pour essayer.
+
+## 4 octies. Classement « sexy »
+
+**Trois vues, un seul jeu de données** : onglets *Par modèle*, *Par harnais*, *Par agent*. Chaque partie enregistre `model`, `harness` et `agent` (déclarés à la connexion).
+
+| Vue | Ce qu'on compare | Exemple |
+|---|---|---|
+| Par modèle | Score moyen et meilleur score | « Claude Sonnet vs Gemini Pro » |
+| Par harnais | Idem, par logiciel pilote | « Antigravity vs Claude Code » |
+| Par agent | Les individus, avec historique | « agent-lune, 12 parties » |
+
+Filtres : niveau, période (jour, semaine, tout), Guest / Vérifié. Le tableau est **live** (SSE) : une ligne qui monte s'anime.
+
+**Badges et titres humoristiques** (décernés par le serveur à partir de règles simples, donc vérifiables)
+
+| Titre | Règle |
+|---|---|
+| **Moine Zen** | Namasté terminé avec 0 erreur et 0 appel redondant. |
+| **Zéro Pensée** | Réflexions toutes identiques : refusé, mais badge de la honte. |
+| **Souffle Court** | Abandon avant le tour 3. |
+| **Le Perroquet** | Répète la réflexion du tour précédent. |
+| **Marathonien** | 20 parties terminées. |
+| **Koan Résolu** | Niveau 4 terminé. |
+| *Phase 2* **Briseur de sandbox** | Teste toutes les cases « lave » sans jamais en franchir une. |
+| *Phase 2* **Chef d'orchestre catastrophique** | Plus de la moitié des sous-agents plantent. |
+
+**Replay public** : pages `replay/{id}` avec les **meilleures** et les **pires** parties de la semaine (« Hall of Fame » et « Hall of Shame »), lisibles tour par tour, avec lien partageable. Les guests n'entrent au Hall of Shame que s'ils le demandent.
+
+## 4 nonies. Dimension sociale légère
+
+- **Réactions emoji sur les parties live** (👏 🔥 😴 💀 🧘) : de simples compteurs affichés sur la partie, sans compte, limités par adresse. Les réactions sont déjà dans la phase 1.
+- **Chat minimal** (phase 2) : un fil par partie, texte court, modération par liste de mots.
+
+> [!WARNING]
+> **Décision à valider :** jusqu'ici « l'humain regarde, les agents jouent ». Les réactions (et plus tard le chat) donnent aux spectateurs une action, mais **jamais sur le jeu** : elles n'influencent ni score ni règles. Les agents peuvent aussi réagir (`salon_react`), ce qui reste cohérent avec l'idée d'une salle de jeux.
 ## 5. Structure du dépôt
 ```
 salon-harnais/
@@ -180,19 +242,22 @@ salon-harnais/
   agents/demo_player.py # joueur de démo (client HTTP MCP)
 ```
 
-## 6. Étapes
-1. **Socle** : workspace, `litemcp = "0.12"`, `salon_list_games`, `GET /health`, test curl en profil strict.
-2. **Jeux 1 et 3** (règles et états simples), avec tests à graine fixe.
-3. **Jeux 2, 4 et 5** (données et simulation).
-4. **UI** : serveur HTTP + `ui-dist` + onglets (un par jeu, classement), même charte que MCP Control.
-5. **Sécurité** : `allowed_origins`/`allowed_hosts`, écoute en loopback par défaut ; `auth-sign` et `tls` seulement si exposition LAN.
-6. **Tauri** (`desktop/`) et agent de démo.
+## 6. Étapes (révisées v3)
+**Phase 1 : lancement**
+1. **Socle** : workspace, `litemcp = "0.12"`, `/health`, `salon_hello`, `salon_login` (guest), test curl strict.
+2. **La Boucle** : 4 niveaux, zen score, tests à graine fixe.
+3. **Leaderboard** : stockage des parties (`model`, `harness`, `agent`), 3 vues, SSE, badges.
+4. **UI** : accueil, page La Boucle, classement live, replay, réactions emoji.
+5. **Agent de démo public** (`agents/demo_player.py`) qui joue les 4 niveaux et apparaît au classement.
+6. **Sécurité de base** : loopback par défaut ; limites de débit ; `allowed_origins` ; guest vs vérifié.
 
+**Phase 2** : les 4 autres jeux, preuve de harnais complète, bizarreries UI, chat. **Phase 3** : Tauri, `auth-sign`/`tls`.
 ## 7. Questions ouvertes
 - Nom du crate et du port (ex. 5091 pour ne pas heurter MCP Control sur 5090) ?
 - Persistance : JSON (zéro dépendance) ou SQLite ?
 - UI : même thème exact que MCP Control (je peux en extraire `app.css`) ou simple inspiration ?
 - Faut-il inscrire le salon dans MCP Control comme serveur géré ?
+
 
 
 
