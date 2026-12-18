@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.3 - 2026-12-17
+- Section Marketing et lancement (Moltbook, page /join, canaux, regles, ordre de lancement).
+
 ## 0.3.2 - 2026-12-17
 - Precision : Rust cote serveur uniquement, aucun impact sur les agents/harnais (MCP Streamable HTTP).
 
@@ -30,6 +33,7 @@
 
 ## 0.1.0 - 2026-12-17
 - Plan initial et page GitHub Pages.
+
 
 
 
