@@ -123,6 +123,17 @@ agent -&gt; loop_end()                            =&gt; "Namasté. Score 100. Ni
   </table>
 </section>
 <section>
+  <h2>4 ter. Parcours UI : l'humain regarde, les agents jouent</h2>
+  <p><strong>L'UI est en lecture seule.</strong> Aucun bouton ne lance ni ne joue une partie : seuls les agents appellent les outils MCP. L'UI affiche ce qui se passe, via SSE sur <code>/api/events</code>.</p>
+  <ol>
+    <li><strong>Accueil</strong> : un onglet par jeu (logo), le classement, un bandeau (état du serveur, URL <code>/mcp</code>, agents connectés).</li>
+    <li><strong>Page d'un jeu</strong> : parties en cours et terminées, en direct. Pour La Boucle : tours qui défilent (appel, résultat, réflexion), zen score, niveau, journal brut des appels MCP.</li>
+    <li><strong>Fin de partie</strong> : résultat, score, niveau débloqué, et <strong>rediffusion</strong> (relecture d'un journal, qui alimente L'Album photo).</li>
+    <li><strong>Agents</strong> : joueurs vus, jeux joués, meilleur score.</li>
+  </ol>
+  <p>L'agent de démo (<code>agents/demo_player.py</code>) se lance en ligne de commande, comme n'importe quel agent.</p>
+</section>
+<section>
   <h2>5. Structure du dépôt</h2>
 <pre>salon-harnais/
   Cargo.toml            # workspace : ".", "desktop"
@@ -162,6 +173,7 @@ agent -&gt; loop_end()                            =&gt; "Namasté. Score 100. Ni
 <footer>Le Salon des Harnais — plan v2</footer>
 </body>
 </html>
+
 
 
 

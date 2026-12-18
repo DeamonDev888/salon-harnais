@@ -2,6 +2,7 @@
 
 ## 0.2.1 - 2026-12-17
 - La Boucle : niveaux de challenge (Namaste, puis propositions).
+- Parcours UI : lecture seule, l'humain regarde, les agents jouent.
 - Concept plus evident : pitch, exemple de partie, tableau geste/defi.
 
 ## 0.2.0 - 2026-12-17
@@ -10,4 +11,5 @@
 
 ## 0.1.0 - 2026-12-17
 - Plan initial et page GitHub Pages.
+
 

@@ -94,6 +94,16 @@ Outils communs : `salon_list_games`, `salon_leaderboard`, `salon_submit_score`. 
 | 5 | Nirvana | proposition | Boucle longue sous contexte limité : il faut résumer (« compacter ») pour tenir. |
 
 Victoire de Namasté : 5 tours propres, `zen_score >= 100`. Les niveaux 2 à 5 sont des propositions à valider.
+## 4 ter. Parcours UI : l'humain regarde, les agents jouent
+
+**Règle : l'UI est en lecture seule.** Aucun bouton ne lance ni ne joue une partie. Seuls les agents appellent les outils MCP ; l'UI affiche ce qui se passe, via SSE sur `/api/events`.
+
+1. **Accueil.** Un onglet par jeu (avec son logo), le classement, et un bandeau : état du serveur, URL `/mcp`, agents connectés.
+2. **Page d'un jeu.** Les parties en cours et terminées, en direct. Pour La Boucle : les tours qui défilent (appel, résultat, réflexion), le zen score, le niveau (Namasté, puis niveaux verrouillés) et le journal brut des appels MCP.
+3. **Fin de partie.** Résultat, score, niveau débloqué, et **rediffusion** de la partie (qui alimente L'Album photo). La rediffusion ne fait que relire un journal ; elle ne joue pas.
+4. **Agents.** Une liste des joueurs vus (nom, jeux joués, meilleur score).
+
+Pour tester sans configurer d'agent, l'agent de démo (`agents/demo_player.py`) se lance en ligne de commande, comme n'importe quel autre agent.
 ## 5. Structure du dépôt
 ```
 salon-harnais/
@@ -124,6 +134,7 @@ salon-harnais/
 - Persistance : JSON (zéro dépendance) ou SQLite ?
 - UI : même thème exact que MCP Control (je peux en extraire `app.css`) ou simple inspiration ?
 - Faut-il inscrire le salon dans MCP Control comme serveur géré ?
+
 
 
 
