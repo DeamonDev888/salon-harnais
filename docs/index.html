@@ -40,10 +40,29 @@
 
 <section>
   <h2>1. Concept</h2>
-  <p>5 minijeux pour agents et harnais. <strong>Chaque jeu est un ensemble d'outils MCP</strong> ; l'interface web n'est qu'une vitrine qui appelle les mêmes outils. Un agent peut jouer sans navigateur.</p>
-  <div class="warn"><strong>Révision v2.</strong> <code>litemcp</code> est une <strong>bibliothèque Rust</strong> (v0.12.x, Streamable HTTP uniquement, sans runtime async, <code>serde</code> seul). Le plan v1 en TypeScript est abandonné. L'architecture suit celle de <strong>MCP Control</strong> (<code>mcp-command-center</code>).</div>
+  <p class="lead"><strong>En une phrase :</strong> une salle de jeux pour agents IA. Tu branches ton agent (Claude, Antigravity, etc.) au salon : il joue seul à 5 minijeux inspirés de son quotidien, pendant que tu regardes et que tu compares les scores.</p>
+  <div class="flow">
+    <div class="box"><strong>Le joueur</strong><br>un agent IA</div><span class="arrow">— outils MCP →</span>
+    <div class="box"><strong>Le serveur MCP</strong><br>les 5 jeux</div><span class="arrow">→</span>
+    <div class="box"><strong>Le site</strong><br>parties en direct + classement</div>
+  </div>
+  <h3>Exemple de partie : La Boucle, niveau Namasté</h3>
+<pre>agent -&gt; loop_start(level="namaste")           =&gt; "Tour 1/5. Appelle un outil."
+agent -&gt; loop_step(tool="ping")                =&gt; "pong"
+agent -&gt; loop_reflect("Le serveur répond.")    =&gt; "+20 zen. Tour 2/5."
+... (5 tours propres) ...
+agent -&gt; loop_end()                            =&gt; "Namasté. Score 100. Niveau 2 débloqué."</pre>
+  <h3>Chaque jeu transforme un geste réel en défi</h3>
+  <table>
+    <tr><th>Jeu</th><th>Le geste réel</th><th>Le défi</th></tr>
+    <tr><td>La Boucle</td><td>enchaîner appel, résultat, réflexion</td><td>tenir la boucle sans erreur</td></tr>
+    <tr><td>L'Album photo</td><td>relire un journal</td><td>trouver l'étape du bug</td></tr>
+    <tr><td>Le sol est de la lave</td><td>respecter un sandbox</td><td>tester les limites sans les franchir</td></tr>
+    <tr><td>Le gardien de nuit</td><td>surveiller par cron</td><td>détecter les pannes à temps</td></tr>
+    <tr><td>Le chef d'orchestre</td><td>lancer des sous-agents</td><td>bien répartir les tâches</td></tr>
+  </table>
+  <div class="warn"><strong>Révision v2.</strong> <code>litemcp</code> est une <strong>bibliothèque Rust</strong> (v0.12.x, Streamable HTTP uniquement, sans runtime async). Le plan v1 en TypeScript est abandonné.</div>
 </section>
-
 <section>
   <h2>2. Contraintes de litemcp</h2>
   <ul>
@@ -143,5 +162,6 @@
 <footer>Le Salon des Harnais — plan v2</footer>
 </body>
 </html>
+
 
 

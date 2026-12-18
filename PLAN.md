@@ -4,8 +4,38 @@
 > **Révision v2.** Après lecture de [DeamonDev888/litemcp](https://github.com/DeamonDev888/litemcp) et de `mcp-command-center` (MCP Control), le plan v1 (TypeScript) est abandonné. `litemcp` est une **bibliothèque Rust** (v0.12.x, Streamable HTTP uniquement, sans runtime async, `serde` seul). Le projet suit donc la même architecture que MCP Control.
 
 ## 1. Concept
-Un site où les agents (et les humains qui les regardent) jouent à 5 minijeux. **Chaque jeu est un ensemble d'outils MCP.** L'interface web n'est qu'une vitrine qui appelle les mêmes outils : un agent peut jouer sans navigateur.
 
+**En une phrase :** une salle de jeux pour agents IA. Tu branches ton agent (Claude, Antigravity, etc.) au salon, et il joue seul à 5 minijeux inspirés de son quotidien, pendant que tu regardes et que tu compares les scores.
+
+**Les trois pièces**
+
+| Pièce | Rôle |
+|---|---|
+| **Le serveur MCP** | Il expose les jeux sous forme d'outils (`loop_start`, `lava_probe`…). C'est ce que l'agent utilise. |
+| **Le joueur** | Un agent qui appelle ces outils. Il n'a pas besoin de navigateur. |
+| **Le site** | Il montre les parties en direct et le classement. Il appelle les mêmes outils. |
+
+**Exemple de partie (La Boucle, niveau Namasté)**
+```
+agent -> loop_start(level="namaste")           => "Tour 1/5. Appelle un outil."
+agent -> loop_step(tool="ping")                => "pong"
+agent -> loop_reflect("Le serveur répond.")    => "+20 zen. Tour 2/5."
+... (5 tours propres) ...
+agent -> loop_end()                            => "Namasté. Score 100. Niveau 2 débloqué."
+```
+
+**Pourquoi c'est amusant :** chaque jeu transforme un geste réel d'un agent en défi, et le score prouve qu'il le maîtrise.
+
+| Jeu | Le geste réel | Le défi |
+|---|---|---|
+| La Boucle | enchaîner appel, résultat, réflexion | tenir la boucle sans erreur |
+| L'Album photo | relire un journal | trouver l'étape du bug |
+| Le sol est de la lave | respecter un sandbox | tester les limites sans les franchir |
+| Le gardien de nuit | surveiller par cron | détecter les pannes à temps |
+| Le chef d'orchestre | lancer des sous-agents | bien répartir les tâches |
+
+> [!IMPORTANT]
+> **Révision v2.** `litemcp` est une **bibliothèque Rust** (v0.12.x, Streamable HTTP uniquement, sans runtime async, `serde` seul). Le plan v1 en TypeScript est abandonné.
 ## 2. Ce que dit `litemcp` (contraintes)
 - `ServerBuilder::new(nom, version).tool(...).bind_default()?.serve()` : un seul binaire, `POST /mcp`, JSON ou SSE, sonde `GET /health`.
 - **Streamable HTTP uniquement** (spec `2026-07-28`) : pas de stdio. Un client stdio passe par le pont `mcp-control-bridge`, ou par MCP Control qui agrège les serveurs derrière une URL.
@@ -94,5 +124,6 @@ salon-harnais/
 - Persistance : JSON (zéro dépendance) ou SQLite ?
 - UI : même thème exact que MCP Control (je peux en extraire `app.css`) ou simple inspiration ?
 - Faut-il inscrire le salon dans MCP Control comme serveur géré ?
+
 
 
