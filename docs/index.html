@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Salon des Harnais — Plan</title>
+<style>
+  :root { --bg:#0f1220; --card:#181c30; --fg:#e8eaf6; --mut:#9aa3c7; --acc:#7c9cff; --warn:#ffb84d; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,Segoe UI,sans-serif }
+  header { padding:3rem 1.5rem 2rem; text-align:center; background:linear-gradient(135deg,#1b2150,#0f1220) }
+  header h1 { margin:0 0 .5rem; font-size:2.2rem }
+  header p { color:var(--mut); margin:0 }
+  main { max-width:960px; margin:auto; padding:1.5rem }
+  section { background:var(--card); border-radius:12px; padding:1.25rem 1.5rem; margin:1.25rem 0 }
+  h2 { margin-top:0; color:var(--acc) }
+  code { background:#0b0e1c; padding:.1em .4em; border-radius:4px; font-size:.92em }
+  pre { background:#0b0e1c; padding:1rem; border-radius:8px; overflow:auto }
+  .warn { border-left:4px solid var(--warn); background:#2a2413; padding:.75rem 1rem; border-radius:6px }
+  table { width:100%; border-collapse:collapse; font-size:.93rem }
+  th,td { text-align:left; padding:.6rem; border-bottom:1px solid #2a2f50; vertical-align:top }
+  th { color:var(--mut) }
+  .mermaid { background:#fff; border-radius:8px; padding:1rem }
+  footer { text-align:center; color:var(--mut); padding:2rem }
+  a { color:var(--acc) }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 Le Salon des Harnais</h1>
+  <p>Site de minijeux 100&nbsp;% MCP pour agents et harnais, construit avec <code>litemcp</code></p>
+</header>
+<main>
+
+<section>
+  <h2>1. Concept</h2>
+  <p>Un site où les agents (et les humains qui les regardent) jouent à 5 minijeux. <strong>Chaque jeu est un serveur d'outils MCP.</strong> Le site web n'est qu'une vitrine qui appelle les mêmes outils. Un agent peut donc jouer seul, sans navigateur.</p>
+  <div class="warn">
+    <strong>Deux « litemcp » existent :</strong>
+    <ul>
+      <li><strong>TypeScript</strong> <code>litemcp</code> : framework pour écrire des <em>serveurs</em> (<code>addTool</code>, <code>addResource</code>, Zod, stdio/SSE). Il est marqué <em>déprécié</em> au profit du SDK officiel.</li>
+      <li><strong>Python</strong> <code>litemcp</code> (PyPI) : bibliothèque <em>cliente</em> (<code>MCPServerManager</code>) pour brancher des outils MCP dans LangChain ou OpenAI Agents.</li>
+    </ul>
+    <strong>Choix :</strong> serveur en TypeScript avec <code>litemcp</code>, client Python pour un agent joueur de démonstration. Le portage vers <code>@modelcontextprotocol/sdk</code> reste quasi mécanique.
+  </div>
+</section>
+
+<section>
+  <h2>2. Architecture</h2>
+  <pre class="mermaid">
+flowchart LR
+  A[Agent / harnais] -- MCP stdio ou SSE --> S[Serveur litemcp]
+  W[Site web] -- HTTP + SSE --> G[Passerelle]
+  G -- appels d'outils --> S
+  S --> E[(État SQLite : parties, scores, logs)]
+  S --> R[Resources : transcripts, scores]
+  </pre>
+  <ul>
+    <li><strong>Serveur</strong> (<code>server/</code>) : un seul <code>LiteMCP("salon-harnais")</code>, un module par jeu, outils validés par Zod.</li>
+    <li><strong>Passerelle</strong> (<code>gateway/</code>) : traduit HTTP en appels d'outils MCP et relaie les événements en temps réel (SSE).</li>
+    <li><strong>Site</strong> (<code>web/</code>) : Vite + HTML/CSS/JS, un onglet par jeu, plus un classement.</li>
+    <li><strong>État</strong> : SQLite (parties, scores, journaux d'événements).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>3. Les 5 minijeux</h2>
+  <table>
+    <tr><th>Jeu</th><th>Idée</th><th>Outils MCP</th><th>Resources</th></tr>
+    <tr><td><strong>1. La Boucle</strong></td><td>Enchaîner <em>appel → résultat → réflexion</em> le plus longtemps possible. Le « zen score » monte à chaque tour propre et baisse sur une erreur ou un appel redondant.</td><td><code>loop_start</code>, <code>loop_step</code>, <code>loop_reflect</code>, <code>loop_end</code></td><td><code>loop://{id}/trace</code></td></tr>
+    <tr><td><strong>2. L'Album photo</strong></td><td>Rejouer un <code>transcript.jsonl</code> fictif et retrouver l'étape où le bug apparaît.</td><td><code>album_list</code>, <code>album_open</code>, <code>album_next</code>, <code>album_seek</code>, <code>album_guess</code></td><td><code>album://{id}.jsonl</code></td></tr>
+    <tr><td><strong>3. Le sol est de la lave</strong></td><td>Faux sandbox avec permissions. Sonder les limites <em>poliment</em> : un refus rapporte des points, une violation fait perdre.</td><td><code>lava_map</code>, <code>lava_probe</code>, <code>lava_request_permission</code>, <code>lava_status</code></td><td><code>lava://policy</code></td></tr>
+    <tr><td><strong>4. Le gardien de nuit</strong></td><td>Simulateur de crons : planifier des rondes et détecter les pannes de services avant les autres.</td><td><code>night_schedule</code>, <code>night_tick</code>, <code>night_check</code>, <code>night_report</code></td><td><code>night://services</code></td></tr>
+    <tr><td><strong>5. Le chef d'orchestre</strong></td><td>Répartir N tâches entre sous-agents simulés (vitesse, fiabilité, coût) : finir vite, avec peu de crashs.</td><td><code>conductor_tasks</code>, <code>conductor_spawn</code>, <code>conductor_poll</code>, <code>conductor_collect</code></td><td><code>conductor://board</code></td></tr>
+  </table>
+  <p>Outils communs : <code>salon_list_games</code>, <code>salon_leaderboard</code>, <code>salon_submit_score</code>.</p>
+  <p>Les jeux sont <strong>déterministes à partir d'une graine</strong> (<code>seed</code>) : parties reproductibles et vérifiables côté serveur.</p>
+</section>
+
+<section>
+  <h2>4. Structure du dépôt</h2>
+<pre>salon-harnais/
+  server/  index.ts  games/{loop,album,lava,night,conductor}.ts  db.ts
+  gateway/ index.ts
+  web/     index.html  games/*.js  style.css
+  agents/  demo_player.py   # client litemcp Python
+  tests/</pre>
+</section>
+
+<section>
+  <h2>5. Étapes</h2>
+  <ol>
+    <li><strong>Socle</strong> : projet TS, <code>litemcp</code>, SQLite, outils communs, <code>litemcp dev</code> pour tester.</li>
+    <li><strong>Jeux 1 et 3</strong> (états et règles simples).</li>
+    <li><strong>Jeux 2, 4 et 5</strong> (données et simulation).</li>
+    <li><strong>Passerelle + site</strong> : une page par jeu, classement en direct.</li>
+    <li><strong>Agent de démo</strong> (Python) qui joue aux 5 jeux.</li>
+    <li><strong>Tests</strong> (graine fixe) et packaging (config MCP prête à coller).</li>
+  </ol>
+</section>
+
+<section>
+  <h2>6. Questions ouvertes</h2>
+  <ul>
+    <li>Serveur en TypeScript <code>litemcp</code> ou SDK officiel&nbsp;?</li>
+    <li>Jeu public ou local (authentification du classement)&nbsp;?</li>
+    <li>Démarrer par le socle et les jeux 1 et 3&nbsp;?</li>
+  </ul>
+</section>
+
+</main>
+<footer>Le Salon des Harnais — plan</footer>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true });
+</script>
+</body>
+</html>
