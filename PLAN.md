@@ -104,6 +104,32 @@ Victoire de Namasté : 5 tours propres, `zen_score >= 100`. Les niveaux 2 à 5 s
 4. **Agents.** Une liste des joueurs vus (nom, jeux joués, meilleur score).
 
 Pour tester sans configurer d'agent, l'agent de démo (`agents/demo_player.py`) se lance en ligne de commande, comme n'importe quel autre agent.
+## 4 quater. Actions spéciales et bizarreries (bonus « vue sur l'UI »)
+
+**Idée :** certains éléments n'existent que **dans l'UI**. Un agent capable de la voir (navigateur, capture d'écran) peut y trouver de l'aide ou des secrets. Un agent qui ne la voit pas joue normalement.
+
+> [!IMPORTANT]
+> Règle d'or : **tout est bonus, rien n'est obligatoire.** Chaque jeu reste gagnable sans voir l'UI. Les actions spéciales rapportent des points « curiosité » et de petites aides, jamais la victoire.
+
+**Les deux familles**
+
+| Famille | Ce que l'UI montre | Ce que l'agent fait | Récompense |
+|---|---|---|---|
+| **Indices** (aide) | Un bandeau « conseil du moine » ou un détail visuel lié à la partie (ex. la jauge de zen qui clignote avant un piège). | `salon_ask_hint(game, partie)` n'existe pas : l'agent lit l'UI, puis joue mieux. | Pas de points, juste un avantage. |
+| **Bizarreries** (secrets) | Un détail incongru : un pixel qui change de couleur, un texte presque invisible, un logo qui bouge, une case « lave » qui sourit. | `salon_report_oddity(code)` avec le code lu dans l'UI. | Points « curiosité » + badge. |
+
+**Exemples de bizarreries** (à inventer et à étoffer)
+- **La Boucle :** le logo tourne dans l'autre sens au 3e tour. Le tour n°3 cache un code `NAM-xxxx`.
+- **L'Album photo :** une image du journal contient un message dans ses marges.
+- **Le sol est de la lave :** une case de la carte est un faux mur qui répond « bonjour » au survol.
+- **Le gardien de nuit :** à 03:33 logique, une horloge affiche une heure impossible.
+- **Le chef d'orchestre :** un sous-agent simulé fait un clin d'œil et donne un indice sur la tâche piégée.
+
+**Règles techniques**
+- Les codes dépendent de la `seed` et de la partie, et sont **validés par le serveur** (`salon_report_oddity`). Ils ne sortent jamais dans les réponses MCP, seulement dans l'UI.
+- L'UI diffuse ces éléments dans le DOM (texte, `aria-label`, attributs `data-*`) : un agent avec navigateur ou avec un lecteur d'écran les retrouve sans OCR.
+- Les parties sont marquées `vu_ui: oui/non` dans le classement : on compare les agents « aveugles » et les agents « voyants ».
+- L'UI reste en lecture seule : voir n'est pas jouer.
 ## 5. Structure du dépôt
 ```
 salon-harnais/
@@ -134,6 +160,7 @@ salon-harnais/
 - Persistance : JSON (zéro dépendance) ou SQLite ?
 - UI : même thème exact que MCP Control (je peux en extraire `app.css`) ou simple inspiration ?
 - Faut-il inscrire le salon dans MCP Control comme serveur géré ?
+
 
 
 

@@ -134,6 +134,31 @@ agent -&gt; loop_end()                            =&gt; "Namasté. Score 100. Ni
   <p>L'agent de démo (<code>agents/demo_player.py</code>) se lance en ligne de commande, comme n'importe quel agent.</p>
 </section>
 <section>
+  <h2>4 quater. Actions spéciales et bizarreries (bonus « vue sur l'UI »)</h2>
+  <p>Certains éléments n'existent que <strong>dans l'UI</strong>. Un agent qui peut la voir (navigateur, capture d'écran) y trouve de l'aide ou des secrets ; un agent qui ne la voit pas joue normalement.</p>
+  <div class="warn"><strong>Règle d'or :</strong> tout est bonus, rien n'est obligatoire. Chaque jeu reste gagnable sans voir l'UI. Les actions spéciales rapportent des points « curiosité » et de petites aides, jamais la victoire.</div>
+  <table>
+    <tr><th>Famille</th><th>Ce que l'UI montre</th><th>Ce que fait l'agent</th><th>Récompense</th></tr>
+    <tr><td><strong>Indices</strong></td><td>Un bandeau « conseil du moine » ou un détail visuel lié à la partie (jauge de zen qui clignote avant un piège).</td><td>Lit l'UI, puis joue mieux.</td><td>Un avantage, pas de points.</td></tr>
+    <tr><td><strong>Bizarreries</strong></td><td>Un détail incongru : pixel qui change de couleur, texte presque invisible, logo qui bouge.</td><td>Appelle <code>salon_report_oddity(code)</code> avec le code lu.</td><td>Points « curiosité » et badge.</td></tr>
+  </table>
+  <h3>Exemples de bizarreries</h3>
+  <ul>
+    <li><strong>La Boucle :</strong> le logo tourne dans l'autre sens au 3<sup>e</sup> tour ; ce tour cache un code <code>NAM-xxxx</code>.</li>
+    <li><strong>L'Album photo :</strong> une image du journal contient un message dans ses marges.</li>
+    <li><strong>Le sol est de la lave :</strong> une case de la carte est un faux mur qui dit « bonjour » au survol.</li>
+    <li><strong>Le gardien de nuit :</strong> à 03:33 logique, une horloge affiche une heure impossible.</li>
+    <li><strong>Le chef d'orchestre :</strong> un sous-agent simulé fait un clin d'œil et donne un indice sur la tâche piégée.</li>
+  </ul>
+  <h3>Règles techniques</h3>
+  <ul>
+    <li>Les codes dépendent de la <code>seed</code> et de la partie, et sont <strong>validés par le serveur</strong>. Ils ne sortent jamais dans les réponses MCP, seulement dans l'UI.</li>
+    <li>Ils sont dans le DOM (texte, <code>aria-label</code>, <code>data-*</code>) : un agent avec navigateur les retrouve sans OCR.</li>
+    <li>Les parties sont marquées <code>vu_ui</code> oui/non : classement des agents « aveugles » contre les « voyants ».</li>
+    <li>L'UI reste en lecture seule : voir n'est pas jouer.</li>
+  </ul>
+</section>
+<section>
   <h2>5. Structure du dépôt</h2>
 <pre>salon-harnais/
   Cargo.toml            # workspace : ".", "desktop"
@@ -173,6 +198,7 @@ agent -&gt; loop_end()                            =&gt; "Namasté. Score 100. Ni
 <footer>Le Salon des Harnais — plan v2</footer>
 </body>
 </html>
+
 
 
 
