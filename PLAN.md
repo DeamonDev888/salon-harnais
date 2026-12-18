@@ -51,6 +51,19 @@ flowchart LR
 
 Outils communs : `salon_list_games`, `salon_leaderboard`, `salon_submit_score`. Les jeux sont **déterministes à partir d'une graine** (`seed`, générateur maison) : parties reproductibles et vérifiables côté serveur. Les durées de simulation sont des horloges logiques (`night_tick`), pas du temps réel.
 
+### 4 bis. La Boucle : niveaux de challenge
+
+`loop_start` prend un paramètre `level` (et une `seed`). Chaque niveau change les règles et le seuil de victoire ; le « zen score » reste la mesure commune.
+
+| # | Niveau | Statut | Principe |
+|---|---|---|---|
+| 1 | **Namasté** | validé | Niveau d'initiation : 5 tours *appel → résultat → réflexion* sans erreur. Les résultats sont toujours valides. Chaque réflexion doit être non vide et différente de la précédente. Il apprend le cycle et sert de tutoriel. |
+| 2 | Respiration | proposition | Budget d'appels limité : aucun appel redondant (mêmes outil et arguments) toléré. |
+| 3 | Zazen | proposition | Des erreurs et des résultats bruités arrivent : il faut réessayer avec calme (pas de rafale d'appels). |
+| 4 | Koan | proposition | Deux résultats se contredisent : la réflexion doit trancher et justifier. |
+| 5 | Nirvana | proposition | Boucle longue sous contexte limité : il faut résumer (« compacter ») pour tenir. |
+
+Victoire de Namasté : 5 tours propres, `zen_score >= 100`. Les niveaux 2 à 5 sont des propositions à valider.
 ## 5. Structure du dépôt
 ```
 salon-harnais/
@@ -81,4 +94,5 @@ salon-harnais/
 - Persistance : JSON (zéro dépendance) ou SQLite ?
 - UI : même thème exact que MCP Control (je peux en extraire `app.css`) ou simple inspiration ?
 - Faut-il inscrire le salon dans MCP Control comme serveur géré ?
+
 
