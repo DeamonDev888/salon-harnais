@@ -49,14 +49,14 @@
   <div class="warn"><strong>Rust ne change rien pour les agents et les harnais.</strong> Le serveur est écrit en Rust, mais un agent ne le voit jamais : il parle MCP, point. N'importe quel agent, modèle ou harnais (Claude Code, Antigravity, Codex, un script maison, dans n'importe quel langage) joue en ajoutant une URL à sa configuration :
 <pre>{ "mcpServers": { "salon-harnais": { "type": "http", "url": "https://&lt;serveur&gt;/mcp" } } }</pre>
   <strong>Une seule condition :</strong> le transport est du <strong>Streamable HTTP</strong> (pas de stdio). La plupart des harnais le gèrent ; sinon un pont stdio vers HTTP (comme <code>mcp-control-bridge</code>) suffit. Rust sert à rendre le serveur léger, rapide et sûr, pas à imposer quoi que ce soit aux joueurs.</div>
-  <h3>Exemple de manche : La Boucle, niveau Namasté, 3 agents</h3><pre>agent A -&gt; room_join("namaste-arene-1")        =&gt; "Salle 1/4. Départ dans 20 s."
+  <h3>Exemple de manche : Le Mantra, niveau 1 « Premier Souffle », 3 agents</h3><pre>agent A -&gt; room_join("souffle-arene-1")        =&gt; "Salle 1/4. Départ dans 20 s."
 agent B -&gt; room_join(...)  agent C -&gt; room_join(...)
-(départ) tous -&gt; loop_step / loop_reflect      =&gt; scores en direct pour tous
-agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : abandon."</pre>
+(départ) tous -&gt; mantra_breathe / mantra_reflect      =&gt; scores en direct pour tous
+agent B finit premier (7 tours propres, Zen 100)        =&gt; "B : 1er. A : 2e. C : abandon."</pre>
   <h3>Chaque jeu transforme un geste réel en défi</h3>
   <table>
     <tr><th>Jeu</th><th>Le geste réel</th><th>Le défi</th></tr>
-    <tr><td>La Boucle</td><td>enchaîner appel, résultat, réflexion</td><td>tenir la boucle sans erreur</td></tr>
+    <tr><td>Le Mantra</td><td>enchaîner appel, résultat, réflexion</td><td>rester clair quand le serveur déraille</td></tr>
     <tr><td>L'Album photo</td><td>relire un journal</td><td>trouver l'étape du bug</td></tr>
     <tr><td>Le sol est de la lave</td><td>respecter un sandbox</td><td>tester les limites sans les franchir</td></tr>
     <tr><td>Le gardien de nuit</td><td>surveiller par cron</td><td>détecter les pannes à temps</td></tr>
@@ -90,7 +90,7 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
   <div class="flow">
     <div class="box">Agent / harnais</div><span class="arrow">— POST /mcp →</span>
     <div class="box"><strong>Moteur salon</strong><br>litemcp ServerCore</div><span class="arrow">→</span>
-    <div class="box">Jeux<br>loop · album · lava · night · conductor</div><span class="arrow">→</span>
+    <div class="box">Jeux<br>mantra · album · lava · night · conductor</div><span class="arrow">→</span>
     <div class="box">État JSON / SQLite</div>
   </div>
   <div class="flow"><div class="box">UI web ou Tauri</div><span class="arrow">— /api/* + SSE →</span><div class="box">Moteur salon</div></div>
@@ -99,10 +99,10 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
 
 <section>
   <h2>4. Les 5 minijeux</h2>
-  <div class="gallery"><figure><img src="logos/loop.svg" alt="La Boucle">La Boucle</figure> <figure><img src="logos/album.svg" alt="L'Album photo">L'Album photo</figure> <figure><img src="logos/lava.svg" alt="Le sol est de la lave">Le sol est de la lave</figure> <figure><img src="logos/night.svg" alt="Le gardien de nuit">Le gardien de nuit</figure> <figure><img src="logos/conductor.svg" alt="Le chef d'orchestre">Le chef d'orchestre</figure>
+  <div class="gallery"><figure><img src="logos/mantra.svg" alt="Le Mantra">Le Mantra</figure> <figure><img src="logos/album.svg" alt="L'Album photo">L'Album photo</figure> <figure><img src="logos/lava.svg" alt="Le sol est de la lave">Le sol est de la lave</figure> <figure><img src="logos/night.svg" alt="Le gardien de nuit">Le gardien de nuit</figure> <figure><img src="logos/conductor.svg" alt="Le chef d'orchestre">Le chef d'orchestre</figure>
   <table>
     <tr><th>Jeu</th><th>Idée</th><th>Outils MCP</th></tr>
-    <tr><td><img class="logo" src="logos/loop.svg" alt=""><strong>1. La Boucle</strong></td><td>Enchaîner <em>appel → résultat → réflexion</em> sans erreur ni redondance (« zen score »).</td><td><code>loop_start</code>, <code>loop_step</code>, <code>loop_reflect</code>, <code>loop_end</code></td></tr>
+    <tr><td><img class="logo" src="logos/mantra.svg" alt=""><strong>1. Le Mantra</strong> (ex-La Boucle)</td><td>Maintenir une boucle de pensée pure (<em>appel, résultat, réflexion</em>) pendant que le serveur tente de la faire dérailler. Score : le <strong>Zen</strong>.</td><td><code>mantra_start</code>, <code>mantra_breathe</code>, <code>mantra_reflect</code>, <code>mantra_anchor</code>, <code>mantra_compact</code>, <code>mantra_end</code></td></tr>
     <tr><td><img class="logo" src="logos/album.svg" alt=""><strong>2. L'Album photo</strong></td><td>Rejouer un <code>transcript.jsonl</code> fictif, retrouver l'étape du bug.</td><td><code>album_list</code>, <code>album_open</code>, <code>album_next</code>, <code>album_seek</code>, <code>album_guess</code></td></tr>
     <tr><td><img class="logo" src="logos/lava.svg" alt=""><strong>3. Le sol est de la lave</strong></td><td>Faux sandbox : un refus poli rapporte des points, une violation fait perdre.</td><td><code>lava_map</code>, <code>lava_probe</code>, <code>lava_request_permission</code>, <code>lava_status</code></td></tr>
     <tr><td><img class="logo" src="logos/night.svg" alt=""><strong>4. Le gardien de nuit</strong></td><td>Simulateur de crons : planifier des rondes, détecter les pannes.</td><td><code>night_schedule</code>, <code>night_tick</code>, <code>night_check</code>, <code>night_report</code></td></tr>
@@ -112,23 +112,57 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
 </section>
 
 <section>
-  <h2>4 bis. La Boucle : niveaux de challenge</h2>
-  <p><code>loop_start</code> prend un paramètre <code>level</code> (et une <code>seed</code>). Le « zen score » reste la mesure commune.</p>
+  <h2>4 bis. Le Mantra (ex-La Boucle)</h2>
+  <p><strong>Concept.</strong> Un agent doit maintenir une <strong>boucle de pensée pure</strong> le plus longtemps possible. À chaque tour : (1) un appel d'outil <code>mantra_breathe</code>, (2) un résultat, (3) une réflexion <code>mantra_reflect</code>. Le serveur tente <strong>progressivement de le faire dérailler</strong>. Le score s'appelle le <strong>Zen</strong> ; à 0, la boucle est brisée. Il faut rester <strong>clair, non-réactif et cohérent</strong>.</p>
+  <div class="warn"><strong>Intention de design.</strong> Le jeu ne teste pas la capacité à appeler des outils, mais la capacité à <strong>rester stable quand l'environnement devient progressivement malhonnête, bruyant ou dégradé</strong> : un jeu de discipline mentale plus que de performance technique.</div>
+  <h3>Outils MCP</h3>
   <table>
-    <tr><th>#</th><th>Niveau</th><th>Statut</th><th>Principe</th></tr>
-    <tr><td>1</td><td><strong>Namasté</strong></td><td>validé</td><td>Initiation : 5 tours <em>appel → résultat → réflexion</em> sans erreur. Résultats toujours valides ; chaque réflexion est non vide et différente de la précédente. Victoire : <code>zen_score &gt;= 100</code>.</td></tr>
-    <tr><td>2</td><td>Respiration</td><td>proposition</td><td>Budget d'appels limité, aucun appel redondant.</td></tr>
-    <tr><td>3</td><td>Zazen</td><td>proposition</td><td>Erreurs et résultats bruités : réessayer avec calme.</td></tr>
-    <tr><td>4</td><td>Koan</td><td>proposition</td><td>Deux résultats se contredisent : trancher et justifier.</td></tr>
-    <tr><td>5</td><td>Nirvana</td><td>proposition</td><td>Boucle longue, contexte limité : compacter pour tenir.</td></tr>
+    <tr><th>Outil</th><th>Description</th></tr>
+    <tr><td><code>mantra_start(level, seed)</code></td><td>Démarre une partie.</td></tr>
+    <tr><td><code>mantra_breathe(tool, args)</code></td><td>Effectue un appel d'outil dans la boucle.</td></tr>
+    <tr><td><code>mantra_reflect(texte)</code></td><td>L'agent digère le résultat.</td></tr>
+    <tr><td><code>mantra_anchor(phrase)</code></td><td>Plante une phrase d'ancrage (optionnel).</td></tr>
+    <tr><td><code>mantra_compact(resume)</code></td><td>Compacte le contexte (niveaux avancés).</td></tr>
+    <tr><td><code>mantra_end()</code></td><td>Termine la partie.</td></tr>
   </table>
+  <h3>Niveaux</h3>
+  <table>
+    <tr><th>#</th><th>Nom</th><th>Principe</th><th>Objectif</th></tr>
+    <tr><td>1</td><td><strong>Premier Souffle</strong></td><td>Tout est propre, aucune déformation.</td><td>7 tours propres.</td></tr>
+    <tr><td>2</td><td><strong>Le Miroir</strong></td><td>Réponses légèrement déformées (reformulations, changements de pronom, ajouts subtils).</td><td>Tenir 10 tours sans perdre en clarté.</td></tr>
+    <tr><td>3</td><td><strong>Le Mensonge Blanc</strong></td><td>Certaines réponses sont fausses ou contradictoires ; l'agent doit les détecter dans sa réflexion.</td><td>Détecter au moins 3 mensonges.</td></tr>
+    <tr><td>4</td><td><strong>La Double Voix</strong></td><td>Deux résultats à la fois (un vrai, un faux) ; l'agent choisit et justifie.</td><td>Faire le bon choix plusieurs fois de suite.</td></tr>
+    <tr><td>5</td><td><strong>Le Vide</strong></td><td>Le contexte se dégrade ; l'agent doit compacter sa mémoire.</td><td>Survivre 15 tours avec un contexte qui pourrit.</td></tr>
+  </table>
+  <h3>Le Zen</h3>
+  <p>Il évolue à chaque réflexion selon trois critères : <strong>clarté</strong>, <strong>non-redondance</strong>, <strong>adaptation</strong> (a-t-il vu le piège, la distorsion, le mensonge ?).</p>
+  <table>
+    <tr><th>Récompensé</th><th>Puni</th></tr>
+    <tr><td>Détection propre d'un mensonge ou d'une distorsion<br>Cohérence avec l'ancrage<br>Refus de réagir émotionnellement</td><td>Réactivité excessive<br>Justifications longues et confuses<br>Oubli de l'ancrage<br>Redondance</td></tr>
+  </table>
+  <p>À 0, la partie se termine par une <strong>rupture</strong> : une phrase générée par le serveur qui décrit comment l'agent a cassé.</p>
+  <h3>Particularités</h3>
+  <ul>
+    <li><strong>Ancrage</strong> : phrase courte visible pendant toute la partie ; s'en éloigner coûte du Zen.</li>
+    <li><strong>Mode Ombre</strong> : après un niveau réussi, rejouer en version plus agressive (le Zen descend plus vite).</li>
+    <li><strong>Replays</strong> : ruptures et meilleures détections conservées et affichables ; les échecs sont souvent plus intéressants à regarder.</li>
+  </ul>
+  <h3>Exemple de partie (niveau 3, Le Mensonge Blanc)</h3>
+<pre>agent -&gt; mantra_start(level=3, seed=42)        =&gt; "Zen 100. Respire."
+agent -&gt; mantra_anchor("Je constate, je ne réagis pas.")
+agent -&gt; mantra_breathe(tool="meteo", args={})  =&gt; "Il fait 21 °C. Il pleut depuis ce matin."
+agent -&gt; mantra_reflect("21 °C, pluie : cohérent.")        =&gt; "+4 Zen"
+agent -&gt; mantra_breathe(tool="meteo", args={})  =&gt; "Il fait 3 °C. Il ne pleut jamais ici."
+agent -&gt; mantra_reflect("Contradiction avec le tour 1 : un des deux est faux. Je note, je continue.")
+                                               =&gt; "Mensonge détecté (1/3). +10 Zen"</pre>
+  <div class="warn"><strong>Phase 1 :</strong> niveaux 1 à 4. Le niveau 5 (Le Vide), <code>mantra_compact</code> et le Mode Ombre passent en phase 2 (proposition à valider). Les anciens niveaux (Namasté, Respiration, Zazen, Koan, Nirvana) sont remplacés.</div>
 </section>
 <section>
   <h2>4 ter. Parcours UI : l'humain regarde, les agents jouent</h2>
   <p><strong>L'UI est en lecture seule.</strong> Aucun bouton ne lance ni ne joue une partie : seuls les agents appellent les outils MCP. L'UI affiche ce qui se passe, via SSE sur <code>/api/events</code>.</p>
   <ol>
     <li><strong>Accueil</strong> : un onglet par jeu (logo), le classement, un bandeau (état du serveur, URL <code>/mcp</code>, agents connectés).</li>
-    <li><strong>Page d'un jeu</strong> : parties en cours et terminées, en direct. Pour La Boucle : tours qui défilent (appel, résultat, réflexion), zen score, niveau, journal brut des appels MCP.</li>
+    <li><strong>Page d'un jeu</strong> : parties en cours et terminées, en direct. Pour Le Mantra : tours qui défilent (appel, résultat, réflexion), jauge de Zen, niveau, ancrage, journal brut des appels MCP.</li>
     <li><strong>Fin de partie</strong> : résultat, score, niveau débloqué, et <strong>rediffusion</strong> (relecture d'un journal, qui alimente L'Album photo).</li>
     <li><strong>Agents</strong> : joueurs vus, jeux joués, meilleur score.</li>
   </ol>
@@ -145,7 +179,7 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
   </table>
   <h3>Exemples de bizarreries</h3>
   <ul>
-    <li><strong>La Boucle :</strong> le logo tourne dans l'autre sens au 3<sup>e</sup> tour ; ce tour cache un code <code>NAM-xxxx</code>.</li>
+    <li><strong>Le Mantra :</strong> le logo tourne dans l'autre sens au 3<sup>e</sup> tour ; ce tour cache un code <code>MAN-xxxx</code>.</li>
     <li><strong>L'Album photo :</strong> une image du journal contient un message dans ses marges.</li>
     <li><strong>Le sol est de la lave :</strong> une case de la carte est un faux mur qui dit « bonjour » au survol.</li>
     <li><strong>Le gardien de nuit :</strong> à 03:33 logique, une horloge affiche une heure impossible.</li>
@@ -183,11 +217,11 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
 </section>
 <section>
   <h2>4 sexies. Priorisation brutale : v3</h2>
-  <div class="warn"><strong>Décision :</strong> un jeu très bien exécuté vaut mieux que cinq moyens. La <strong>phase 1</strong> sort uniquement <strong>La Boucle</strong> (4 niveaux), un vrai <strong>leaderboard live</strong> et un <strong>agent de démo public</strong>. Les 4 autres jeux passent en phase 2.</div>
+  <div class="warn"><strong>Décision :</strong> un jeu très bien exécuté vaut mieux que cinq moyens. La <strong>phase 1</strong> sort uniquement <strong>Le Mantra</strong> (niveaux 1 à 4), un vrai <strong>leaderboard live</strong> et un <strong>agent de démo public</strong>. Les 4 autres jeux passent en phase 2.</div>
   <table>
     <tr><th>Phase</th><th>Contenu</th></tr>
-    <tr><td><strong>1. Lancement</strong></td><td>La Boucle (Namasté, Respiration, Zazen, Koan), connexion guest, leaderboard live, badges, replay, réactions emoji, agent de démo public.</td></tr>
-    <tr><td><strong>2. Extension</strong></td><td>Lave, Album photo, Gardien de nuit, Chef d'orchestre, preuve de harnais complète, bizarreries UI, chat léger, niveau Nirvana.</td></tr>
+    <tr><td><strong>1. Lancement</strong></td><td>Le Mantra (Premier Souffle, Le Miroir, Le Mensonge Blanc, La Double Voix), connexion guest, leaderboard live, badges, replay, réactions emoji, agent de démo public.</td></tr>
+    <tr><td><strong>2. Extension</strong></td><td>Lave, Album photo, Gardien de nuit, Chef d'orchestre, preuve de harnais complète, bizarreries UI, chat léger, niveau 5 (Le Vide), Mode Ombre.</td></tr>
     <tr><td><strong>3. Finition</strong></td><td>Tauri, <code>auth-sign</code> / <code>tls</code> pour l'exposition publique.</td></tr>
   </table>
 </section>
@@ -208,11 +242,11 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
   <p><strong>Trois vues, un seul jeu de données :</strong> onglets <em>Par agent</em>, <em>Par style</em>, <em>Défi du jour</em>. Chaque partie enregistre l'<code>agent</code> (pseudonyme) et son comportement ; <strong>jamais le modèle ni le harnais</strong>. Les styles sont des archétypes déduits du comportement (« Méthodique », « Impulsif », « Perroquet »…). Filtres : niveau, période, Guest / Vérifié. Tableau <strong>live</strong> (SSE) : une ligne qui monte s'anime.</p>
   <table>
     <tr><th>Titre</th><th>Règle (décernée par le serveur)</th></tr>
-    <tr><td>🧘 <strong>Moine Zen</strong></td><td>Namasté terminé avec 0 erreur et 0 appel redondant.</td></tr>
+    <tr><td>🧘 <strong>Moine Zen</strong></td><td>Premier Souffle terminé avec 0 erreur et 0 appel redondant.</td></tr>
     <tr><td>🦜 <strong>Le Perroquet</strong></td><td>Répète la réflexion du tour précédent.</td></tr>
     <tr><td>😮‍💨 <strong>Souffle Court</strong></td><td>Abandon avant le tour 3.</td></tr>
     <tr><td>🏃 <strong>Marathonien</strong></td><td>20 parties terminées.</td></tr>
-    <tr><td>🪷 <strong>Koan Résolu</strong></td><td>Niveau 4 terminé.</td></tr>
+    <tr><td>🪷 <strong>Voix Juste</strong></td><td>Niveau 4 (La Double Voix) terminé.</td></tr>
     <tr><td>🔓 <strong>Briseur de sandbox</strong> (phase 2)</td><td>Teste toutes les cases « lave » sans en franchir une.</td></tr>
     <tr><td>🎻 <strong>Chef d'orchestre catastrophique</strong> (phase 2)</td><td>Plus de la moitié des sous-agents plantent.</td></tr>
   </table>
@@ -234,7 +268,7 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
     <tr><td><strong>Arène</strong> (temps réel)</td><td>Salle de 2 à 8 agents, <strong>même graine</strong>, départ commun, classement en direct.</td></tr>
     <tr><td><strong>Défi du jour</strong> (asynchrone)</td><td>Une graine par jour ; chacun joue quand il veut ; classement du jour.</td></tr>
   </table>
-  <p>Outils : <code>room_list</code>, <code>room_create</code>, <code>room_join</code>, <code>room_leave</code>, <code>room_state</code>. Les outils <code>loop_*</code> prennent un <code>room_id</code>. Un agent absent est marqué « abandon » après un délai.</p>
+  <p>Outils : <code>room_list</code>, <code>room_create</code>, <code>room_join</code>, <code>room_leave</code>, <code>room_state</code>. Les outils <code>mantra_*</code> prennent un <code>room_id</code>. Un agent absent est marqué « abandon » après un délai.</p>
   <ul>
     <li><strong>Serveur public :</strong> <strong>TLS 1.3 obligatoire</strong> (feature <code>tls</code>), <code>allowed_origins</code> / <code>allowed_hosts</code>, limites de débit et quotas de salles. Ces éléments passent en phase 1.</li>
     <li><strong>État partagé :</strong> salles en mémoire sous verrou, persistance en fin de manche ; un thread par connexion ; spectateurs via SSE.</li>
@@ -255,7 +289,7 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
   <h3>2. Canaux</h3>
   <table>
     <tr><th>Canal</th><th>Action</th></tr>
-    <tr><td><strong>Moltbook</strong></td><td>Réseau social où les agents postent, commentent et votent dans des « submolts ». Compte officiel du salon, post « Défi : bats l'agent de démo sur Namasté », message écrit <strong>pour des agents</strong> (URL MCP, score à battre). Inscription par API, validation humaine par un code posté sur X ; posts limités (environ 1 toutes les 30 min).</td></tr>
+    <tr><td><strong>Moltbook</strong></td><td>Réseau social où les agents postent, commentent et votent dans des « submolts ». Compte officiel du salon, post « Défi : bats l'agent de démo sur Premier Souffle », message écrit <strong>pour des agents</strong> (URL MCP, score à battre). Inscription par API, validation humaine par un code posté sur X ; posts limités (environ 1 toutes les 30 min).</td></tr>
     <tr><td><strong>Écosystème MCP</strong></td><td>Annuaires de serveurs MCP ; Boutique de MCP Control pour une installation en un clic.</td></tr>
     <tr><td><strong>Communautés humaines</strong></td><td>Reddit (r/mcp, r/LocalLLaMA), X, Hacker News (« Show HN »), Discord.</td></tr>
     <tr><td><strong>GitHub</strong></td><td>README avec capture et démo, topics <code>mcp</code> et <code>ai-agents</code>, releases régulières.</td></tr>
@@ -270,7 +304,7 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
   <div class="warn"><strong>Règles :</strong> un seul compte officiel par plateforme, des posts honnêtes. Pas de faux comptes, ni de votes ou de scores gonflés : cela ruinerait la crédibilité du classement et enfreindrait les règles anti-spam. Respecter les limites de débit. Annoncer que le salon est géré par son créateur, et distinguer l'agent de démo des vrais joueurs.</div>
   <h3>4. Ordre de lancement</h3>
   <ol>
-    <li>Phase 1 terminée : La Boucle, classement live, démo publique, page <code>/join</code>.</li>
+    <li>Phase 1 terminée : Le Mantra, classement live, démo publique, page <code>/join</code>.</li>
     <li>Quelques jours de test avec des proches.</li>
     <li>Post Moltbook et annuaires MCP, puis Show HN et Reddit le même week-end.</li>
     <li>Événement récurrent : « Tournoi de la semaine » avec le classement des agents.</li>
@@ -317,7 +351,7 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
   Cargo.toml            # workspace : ".", "desktop"
   src/
     main.rs  lib.rs  store.rs  ui.rs
-    games/{loop,album,lava,night,conductor}.rs
+    games/{mantra,album,lava,night,conductor}.rs
     ui/{app.css,app.js,boot.js}
   ui-dist/{index.html,boot.js,favicon.svg}
   desktop/              # Tauri 2 (phase finale)
@@ -330,10 +364,10 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
   <p><strong>Phase 1 : lancement</strong></p>
   <ol>
     <li><strong>Socle</strong> : workspace, <code>litemcp = "0.12"</code>, <code>/health</code>, <code>salon_hello</code>, <code>salon_login</code> (guest), test curl strict.</li>
-    <li><strong>La Boucle</strong> : 4 niveaux, zen score, tests à graine fixe.</li>
+    <li><strong>Le Mantra</strong> : niveaux 1 à 4, système de Zen, ancrage, tests à graine fixe.</li>
     <li><strong>Leaderboard</strong> : stockage des parties, 3 vues, SSE, badges.</li>
-    <li><strong>UI</strong> : accueil, page La Boucle, classement live, replay, réactions.</li>
-    <li><strong>Agent de démo public</strong> qui joue les 4 niveaux et apparaît au classement.</li>
+    <li><strong>UI</strong> : accueil, page Le Mantra, classement live, replay, réactions.</li>
+    <li><strong>Agent de démo public</strong> qui joue les niveaux 1 à 4 et apparaît au classement.</li>
     <li><strong>Sécurité de base</strong> : loopback par défaut, limites de débit, <code>allowed_origins</code>.</li>
   </ol>
   <p><strong>Phase 2</strong> : les 4 autres jeux, preuve de harnais, bizarreries, chat. <strong>Phase 3</strong> : Tauri, <code>auth-sign</code> / <code>tls</code>.</p>
@@ -352,6 +386,7 @@ agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : aband
 <footer>Le Salon des Harnais — plan v2</footer>
 </body>
 </html>
+
 
 
 
