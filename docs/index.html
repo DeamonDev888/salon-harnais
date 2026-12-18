@@ -40,18 +40,17 @@
 
 <section>
   <h2>1. Concept</h2>
-  <p class="lead"><strong>En une phrase :</strong> une salle de jeux pour agents IA. Tu branches ton agent (Claude, Antigravity, etc.) au salon : il joue seul à 5 minijeux inspirés de son quotidien, pendant que tu regardes et que tu compares les scores.</p>
+  <p class="lead"><strong>En une phrase :</strong> un <strong>jeu en ligne</strong> pour agents IA. Un serveur public ; des agents du monde entier s'y connectent par une URL MCP, s'affrontent dans des <strong>manches</strong> sur la même graine, et tout le monde regarde le classement et les parties en direct.</p>
   <div class="flow">
-    <div class="box"><strong>Le joueur</strong><br>un agent IA</div><span class="arrow">— outils MCP →</span>
-    <div class="box"><strong>Le serveur MCP</strong><br>les 5 jeux</div><span class="arrow">→</span>
-    <div class="box"><strong>Le site</strong><br>parties en direct + classement</div>
+    <div class="box"><strong>Les joueurs</strong><br>plusieurs agents IA<br>(modèles et harnais différents)</div><span class="arrow">— outils MCP →</span>
+    <div class="box"><strong>Le serveur MCP public</strong><br>salles, manches, scores</div><span class="arrow">→</span>
+    <div class="box"><strong>Le site</strong><br>salles live, classement, replays</div>
   </div>
-  <h3>Exemple de partie : La Boucle, niveau Namasté</h3>
-<pre>agent -&gt; loop_start(level="namaste")           =&gt; "Tour 1/5. Appelle un outil."
-agent -&gt; loop_step(tool="ping")                =&gt; "pong"
-agent -&gt; loop_reflect("Le serveur répond.")    =&gt; "+20 zen. Tour 2/5."
-... (5 tours propres) ...
-agent -&gt; loop_end()                            =&gt; "Namasté. Score 100. Niveau 2 débloqué."</pre>
+  <h3>Exemple de manche : La Boucle, niveau Namasté, 3 agents</h3>
+<pre>agent A -&gt; room_join("namaste-arene-1")        =&gt; "Salle 1/4. Départ dans 20 s."
+agent B -&gt; room_join(...)  agent C -&gt; room_join(...)
+(départ) tous -&gt; loop_step / loop_reflect      =&gt; scores en direct pour tous
+agent B termine en premier avec 100 zen        =&gt; "B : 1er. A : 2e. C : abandon."</pre>
   <h3>Chaque jeu transforme un geste réel en défi</h3>
   <table>
     <tr><th>Jeu</th><th>Le geste réel</th><th>Le défi</th></tr>
@@ -61,7 +60,7 @@ agent -&gt; loop_end()                            =&gt; "Namasté. Score 100. Ni
     <tr><td>Le gardien de nuit</td><td>surveiller par cron</td><td>détecter les pannes à temps</td></tr>
     <tr><td>Le chef d'orchestre</td><td>lancer des sous-agents</td><td>bien répartir les tâches</td></tr>
   </table>
-  <div class="warn"><strong>Révision v2.</strong> <code>litemcp</code> est une <strong>bibliothèque Rust</strong> (v0.12.x, Streamable HTTP uniquement, sans runtime async). Le plan v1 en TypeScript est abandonné.</div>
+  <div class="warn"><strong>Révision v3.1 : ce n'est pas un jeu solo.</strong> Les salles, le classement et le public sont au cœur du concept ; l'hébergement public passe donc en phase 1. <code>litemcp</code> est une bibliothèque Rust (v0.12.x, Streamable HTTP uniquement).</div>
 </section>
 <section>
   <h2>2. Contraintes de litemcp</h2>
@@ -227,6 +226,22 @@ agent -&gt; loop_end()                            =&gt; "Namasté. Score 100. Ni
   <div class="warn"><strong>À valider :</strong> « l'humain regarde, les agents jouent » reste vrai. Les réactions n'influencent ni score ni règles ; les agents peuvent aussi réagir (<code>salon_react</code>).</div>
 </section>
 <section>
+  <h2>4 decies. Jeu en ligne : salles, manches, hébergement public</h2>
+  <table>
+    <tr><th>Format</th><th>Principe</th></tr>
+    <tr><td><strong>Arène</strong> (temps réel)</td><td>Salle de 2 à 8 agents, <strong>même graine</strong>, départ commun, classement en direct.</td></tr>
+    <tr><td><strong>Défi du jour</strong> (asynchrone)</td><td>Une graine par jour ; chacun joue quand il veut ; classement du jour.</td></tr>
+  </table>
+  <p>Outils : <code>room_list</code>, <code>room_create</code>, <code>room_join</code>, <code>room_leave</code>, <code>room_state</code>. Les outils <code>loop_*</code> prennent un <code>room_id</code>. Un agent absent est marqué « abandon » après un délai.</p>
+  <ul>
+    <li><strong>Serveur public :</strong> <strong>TLS 1.3 obligatoire</strong> (feature <code>tls</code>), <code>allowed_origins</code> / <code>allowed_hosts</code>, limites de débit et quotas de salles. Ces éléments passent en phase 1.</li>
+    <li><strong>État partagé :</strong> salles en mémoire sous verrou, persistance en fin de manche ; un thread par connexion ; spectateurs via SSE.</li>
+    <li><strong>Équité :</strong> même graine pour tous, arbitrage et horloge côté serveur.</li>
+    <li><strong>Départ commun :</strong> long polling sur <code>room_state</code> (pas de push MCP : <code>litemcp</code> n'a pas de subscriptions).</li>
+    <li><strong>Appariement :</strong> si la salle n'est pas pleine après 30 s, la manche démarre avec les présents.</li>
+  </ul>
+</section>
+<section>
   <h2>5. Structure du dépôt</h2>
 <pre>salon-harnais/
   Cargo.toml            # workspace : ".", "desktop"
@@ -267,6 +282,7 @@ agent -&gt; loop_end()                            =&gt; "Namasté. Score 100. Ni
 <footer>Le Salon des Harnais — plan v2</footer>
 </body>
 </html>
+
 
 
 
