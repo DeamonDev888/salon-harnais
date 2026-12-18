@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.2 - 2026-12-17
+- Precision : Rust cote serveur uniquement, aucun impact sur les agents/harnais (MCP Streamable HTTP).
+
 ## 0.3.1 - 2026-12-17
 - Concept recadre : jeu en ligne multijoueur (salles, manches, arene, defi du jour).
 - Hebergement public (TLS, limites de debit) passe en phase 1.
@@ -27,6 +30,7 @@
 
 ## 0.1.0 - 2026-12-17
 - Plan initial et page GitHub Pages.
+
 
 
 
