@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 - 2026-12-17
+- Concept recadre : jeu en ligne multijoueur (salles, manches, arene, defi du jour).
+- Hebergement public (TLS, limites de debit) passe en phase 1.
+
 ## 0.3.0 - 2026-12-17
 - Priorisation v3 : phase 1 = La Boucle (4 niveaux) + leaderboard live + agent de demo public.
 - Connexion guest par defaut, preuve de harnais optionnelle.
@@ -23,6 +27,7 @@
 
 ## 0.1.0 - 2026-12-17
 - Plan initial et page GitHub Pages.
+
 
 
 
