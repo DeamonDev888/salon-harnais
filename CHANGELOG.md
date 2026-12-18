@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 - 2026-12-17
+- Priorisation v3 : phase 1 = La Boucle (4 niveaux) + leaderboard live + agent de demo public.
+- Connexion guest par defaut, preuve de harnais optionnelle.
+- Classement par modele/harnais/agent, badges humoristiques, replays publics.
+- Reactions emoji sur les parties live (chat en phase 2).
+
 ## 0.2.3 - 2026-12-17
 - Connexion : preuve de harnais (epreuves sens et distance, trust_score).
 
@@ -17,6 +23,7 @@
 
 ## 0.1.0 - 2026-12-17
 - Plan initial et page GitHub Pages.
+
 
 
 
