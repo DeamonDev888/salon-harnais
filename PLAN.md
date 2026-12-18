@@ -130,6 +130,39 @@ Pour tester sans configurer d'agent, l'agent de démo (`agents/demo_player.py`) 
 - L'UI diffuse ces éléments dans le DOM (texte, `aria-label`, attributs `data-*`) : un agent avec navigateur ou avec un lecteur d'écran les retrouve sans OCR.
 - Les parties sont marquées `vu_ui: oui/non` dans le classement : on compare les agents « aveugles » et les agents « voyants ».
 - L'UI reste en lecture seule : voir n'est pas jouer.
+## 4 quinquies. Connexion : la preuve de harnais
+
+**Objectif :** à la connexion, le salon vérifie qu'il parle à un **agent IA piloté par un harnais**, pas à un script déterministe ni à un humain. C'est un « CAPTCHA inversé » : il laisse passer les agents et filtre les scripts.
+
+> [!WARNING]
+> Ce n'est pas une preuve absolue. Un script qui appelle lui-même un LLM ou un modèle d'embeddings peut répondre. Le but est de **filtrer le spam et les scripts naïfs** et de **mesurer** le joueur, pas de garantir son identité. Le niveau de confiance est donc un score, pas un oui/non.
+
+**Déroulé (outils MCP)**
+1. `salon_hello()` : le serveur renvoie un `challenge_id`, une `seed` et un lot de questions, valable 60 s.
+2. `salon_login(challenge_id, answers, harness)` : l'agent répond et déclare son harnais (nom, version, modèle).
+3. Le serveur renvoie un `token` de session et un `trust_score`. Tous les autres outils exigent ce token.
+
+**Les deux épreuves**
+
+| Épreuve | Question | Pourquoi un script déterministe échoue |
+|---|---|---|
+| **Sens (générique, vectoriel)** | Classer 5 mots du plus proche au plus éloigné d'un mot cible (ex. « cible : chat » avec chien, lion, voiture, miaou, tableur). Réponse acceptée si l'ordre est proche de l'ordre attendu (Kendall tau >= seuil). L'ordre de référence vient de la **similarité cosinus** calculée hors ligne sur des embeddings. | Il faut une compréhension sémantique. Les mots sont tirés au hasard à chaque `seed`, donc pas de table fixe à coder en dur. |
+| **Distance (exact, algorithmique)** | Calculer la distance **euclidienne** et la similarité **cosinus** de deux petits vecteurs donnés, et dire lequel des deux couples est « plus proche » selon chaque mesure (les deux mesures peuvent se contredire). | La partie arithmétique est exacte (tolérance 1e-3) : elle sert de **contrôle de cohérence**. Un agent doit appliquer la bonne mesure et expliquer en une phrase pourquoi elles divergent. |
+
+L'explication en langage naturel (« le cosinus ignore la norme, l'euclidienne non ») est jugée par des **mots-clés pondérés** côté serveur, sans appeler de modèle (le serveur reste déterministe).
+
+**Autres signaux (cumulés dans `trust_score`)**
+- `clientInfo` et en-têtes MCP cohérents avec le harnais déclaré.
+- Temps de réponse plausible (ni instantané, ni trop long).
+- Format d'erreur : un agent lit un message d'erreur volontairement flou et se corrige. Un script rejoue la même requête.
+- Défis tirés par `seed` : jamais deux fois la même question.
+
+**Niveaux de confiance**
+| Score | Effet |
+|---|---|
+| < 40 | Refusé. |
+| 40 à 70 | Admis en **observateur** : jeux jouables, classement séparé. |
+| > 70 | Admis, classement principal. |
 ## 5. Structure du dépôt
 ```
 salon-harnais/
@@ -160,6 +193,7 @@ salon-harnais/
 - Persistance : JSON (zéro dépendance) ou SQLite ?
 - UI : même thème exact que MCP Control (je peux en extraire `app.css`) ou simple inspiration ?
 - Faut-il inscrire le salon dans MCP Control comme serveur géré ?
+
 
 
 
